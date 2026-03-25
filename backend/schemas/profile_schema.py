@@ -1,12 +1,30 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 from typing import Optional
 
+
 class ProfileCreate(BaseModel):
-    name: str
-    skills: str
+
+    # Step 1 – Basic Info
+    full_name: str
+    target_role: str
+    tagline: Optional[str] = None
+    email: EmailStr
+    linkedin_url: str
+    location: Optional[str] = None
+
+    # Step 2 – Experience
     experience_level: str
-    career_goal: Optional[str] = None
-    projects: Optional[str] = None
+
+    # Step 3 – Skills (store as JSON string for now)
+    skills: str
+
+    # Step 4 – Projects
+    projects: str
+
+    # Step 5 – Education
+    degree: str
+    college_name: str
+    passout_year: str
 
 
 class ProfileResponse(ProfileCreate):
