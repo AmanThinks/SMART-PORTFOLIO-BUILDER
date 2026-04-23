@@ -31,3 +31,5 @@ class UserProfile(Base):
     degree = Column(String(150), nullable=False)
     college_name = Column(String(150), nullable=False)
     passout_year = Column(String(10), nullable=False)
+
+  

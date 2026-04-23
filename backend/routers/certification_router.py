@@ -3,14 +3,10 @@ from sqlalchemy.orm import Session
 from database import get_db
 from models.certification import Certification
 import shutil
-import os
+
+from config import UPLOADS_DIR
 
 router = APIRouter(prefix="/certification", tags=["Certification"])
-
-UPLOAD_FOLDER = "uploads"
-
-if not os.path.exists(UPLOAD_FOLDER):
-    os.makedirs(UPLOAD_FOLDER)
 
 
 @router.post("/")
@@ -26,7 +22,7 @@ def add_certification(
     if certificate_file.content_type != "application/pdf":
         raise HTTPException(status_code=400, detail="Only PDF files allowed")
 
-    file_path = os.path.join(UPLOAD_FOLDER, certificate_file.filename)
+    file_path = UPLOADS_DIR / certificate_file.filename
 
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(certificate_file.file, buffer)
@@ -36,7 +32,7 @@ def add_certification(
         certification_name=certification_name,
         issuer=issuer,
         year=year,
-        certificate_file_path=file_path
+        certificate_file_path=str(file_path.relative_to(UPLOADS_DIR.parent))
     )
 
     db.add(new_certification)
