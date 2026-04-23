@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
+import { useState } from "react";
 
 const BACKEND_BASE_URL = "http://127.0.0.1:8000";
 
@@ -10,8 +11,42 @@ function PortfolioPage() {
   const fileName = location.state?.fileName || "portfolio.html";
   const templateUsed = location.state?.templateUsed || "portfolio";
   const validation = location.state?.validation;
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
 
   const downloadHref = downloadUrl ? `${BACKEND_BASE_URL}${downloadUrl}` : "";
+
+  const handleDownload = async () => {
+    if (!downloadHref || isDownloading) {
+      return;
+    }
+
+    try {
+      setIsDownloading(true);
+      setDownloadError("");
+
+      const response = await fetch(downloadHref);
+
+      if (!response.ok) {
+        throw new Error(`Download failed with status ${response.status}`);
+      }
+
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch (error) {
+      console.error("Portfolio download failed:", error);
+      setDownloadError("Download failed. Please try generating the portfolio again.");
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#050816] text-white">
@@ -27,21 +62,30 @@ function PortfolioPage() {
               Back to Edit
             </Link>
             {downloadHref && (
-              <a
-                href={downloadHref}
-                download={fileName}
-                target="_blank"
-                rel="noreferrer"
+              <button
+                type="button"
+                onClick={handleDownload}
                 className="btn btn-primary"
+                disabled={isDownloading}
               >
-                Download Portfolio
-              </a>
+                {isDownloading ? "Downloading..." : "Download Portfolio"}
+              </button>
             )}
           </div>
         </div>
       </nav>
 
       <section className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-6">
+        {downloadError && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-lg border border-red-400/30 bg-red-500/10 px-5 py-4 text-sm text-red-100"
+          >
+            {downloadError}
+          </motion.div>
+        )}
+
         {validation && (
           <motion.div
             initial={{ opacity: 0, y: -20 }}
